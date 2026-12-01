@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# snapshots hold folder paths, tab names and conversation titles: they never belong in a repository
+snapshot*.json
+layouts/
