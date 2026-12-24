@@ -1,0 +1,20 @@
+name: Distribution checks
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  homebrew:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install from the public tap and test the formula
+        run: |
+          brew tap sandy1618/re-zellij https://github.com/sandy1618/re-zellij.git
+          if brew help trust >/dev/null 2>&1; then
+            brew trust --formula sandy1618/re-zellij/re-zellij
+          fi
+          brew install sandy1618/re-zellij/re-zellij
+          brew test sandy1618/re-zellij/re-zellij
+          re-zellij --version
+          zellij --version
+          brew uninstall re-zellij
