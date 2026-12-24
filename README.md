@@ -46,7 +46,9 @@ brew tap sandy1618/re-zellij https://github.com/sandy1618/re-zellij.git
 brew install sandy1618/re-zellij/re-zellij
 ```
 
-Homebrew manages both Zellij and Python for this installation.
+Homebrew manages Zellij and Python. If Homebrew asks for trust, review the
+[formula](Formula/re-zellij.rb) first. To trust only this formula, run
+`brew trust --formula sandy1618/re-zellij/re-zellij` and retry the install.
 
 </details>
 
