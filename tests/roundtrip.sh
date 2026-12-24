@@ -13,13 +13,18 @@ unset ZELLIJ ZELLIJ_SESSION_NAME ZELLIJ_PANE_ID
 name="rz-test-$$"
 trap 'zellij delete-session --force "$name" >/dev/null 2>&1 || true' EXIT
 mkdir -p bin .claude/{sessions,projects/test} api tests
-cat > bin/claude <<'STUB'
-#!/bin/bash
-sid=11111111-2222-4333-8444-555555555555
-printf '{"kind":"interactive","sessionId":"%s","cwd":"%s"}' "$sid" "$PWD" > "$HOME/.claude/sessions/$$.json"
-echo '{"type":"user"}' > "$HOME/.claude/projects/test/$sid.jsonl"
-echo "$PWD $*" >> "$HOME/calls"
-exec -a claude "$STUB_PYTHON" -c 'import time; time.sleep(120)'
+echo "#!$STUB_PYTHON" > bin/claude
+cat >> bin/claude <<'STUB'
+import json, os, sys, time
+from pathlib import Path
+sid = "11111111-2222-4333-8444-555555555555"
+home = Path.home()
+info = {"kind": "interactive", "sessionId": sid, "cwd": os.getcwd()}
+(home / f".claude/sessions/{os.getpid()}.json").write_text(json.dumps(info))
+(home / f".claude/projects/test/{sid}.jsonl").write_text('{"type":"user"}')
+with (home / "calls").open("a") as calls:
+    print(os.getcwd(), *sys.argv[1:], file=calls)
+time.sleep(120)
 STUB
 chmod +x bin/claude
 cat > initial.kdl <<KDL
