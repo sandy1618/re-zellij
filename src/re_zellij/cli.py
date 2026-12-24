@@ -1,13 +1,13 @@
-"""Back up zellij sessions together with the Claude Code conversation in each pane, and rebuild them after a reboot.
+"""Back up Zellij sessions together with the Claude Code conversation in each pane, and rebuild them after a reboot.
 
-    claude-zellij snapshot            # before the reboot: save every zellij session, its tabs and the conversation per pane
-    claude-zellij list                # show the saved snapshot
-    claude-zellij restore --dry-run   # after the reboot: print what would be opened
-    claude-zellij restore             # rebuild every zellij session in the background, each pane on its conversation
-    claude-zellij restore --only work # just one zellij session (repeatable)
-    claude-zellij restore --lazy      # panes wait for ENTER before they start claude
+    re-zellij snapshot            # before the reboot: save every zellij session, its tabs and the conversation per pane
+    re-zellij list                # show the saved snapshot
+    re-zellij restore --dry-run   # after the reboot: print what would be opened
+    re-zellij restore             # rebuild every zellij session in the background, each pane on its conversation
+    re-zellij restore --only work # just one zellij session (repeatable)
+    re-zellij restore --lazy      # panes wait for ENTER before they start claude
 
-Snapshot ($XDG_STATE_HOME or ~/.local/state, then claude-zellij/snapshot.json; older ones kept as
+Snapshot ($XDG_STATE_HOME or ~/.local/state, then re-zellij/snapshot.json; older ones kept as
 snapshot.<time>.json):
   - every running zellij session: tabs in order with their names, panes with folder, command, position and focus,
     zellij's own layout dump and swap layouts;
@@ -48,7 +48,11 @@ JOBS = CLAUDE_DIR / "jobs"  # background jobs, <job id>/state.json
 # where zellij keeps the layout of each session for resurrection (macOS, then Linux)
 ZELLIJ_CACHES = [HOME / "Library" / "Caches" / "org.Zellij-Contributors.Zellij",
                  Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "zellij"]
-STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local" / "state") / "claude-zellij"
+STATE_HOME = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local" / "state")
+STATE = STATE_HOME / "re-zellij"
+legacy_state = STATE_HOME / "claude-zellij"
+if not (STATE / "snapshot.json").exists() and (legacy_state / "snapshot.json").is_file():
+    STATE = legacy_state
 SNAPSHOT = STATE / "snapshot.json"
 LAYOUTS = STATE / "layouts"
 KEEP_SNAPSHOTS = 40
@@ -478,10 +482,10 @@ def show(snap: dict) -> None:
 
 def load() -> dict:
     if not SNAPSHOT.exists():
-        sys.exit(f"no snapshot at {SNAPSHOT}: run `claude-zellij snapshot` first")
+        sys.exit(f"no snapshot at {SNAPSHOT}: run `re-zellij snapshot` first")
     snap = json.loads(SNAPSHOT.read_text())
     if snap.get("version") != 2:
-        sys.exit(f"{SNAPSHOT} is in the old format: run `claude-zellij snapshot` again (the old file is kept)")
+        sys.exit(f"{SNAPSHOT} is in the old format: run `re-zellij snapshot` again (the old file is kept)")
     return snap
 
 
@@ -708,9 +712,9 @@ def restore(args) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(prog="claude-zellij", description=__doc__,
+    ap = argparse.ArgumentParser(prog="re-zellij", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--version", action="version", version=f"claude-zellij {__version__}")
+    ap.add_argument("--version", action="version", version=f"re-zellij {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("snapshot", help="save every zellij session and the conversation in each pane")
     s.add_argument("--quiet", action="store_true", help="print nothing (for a scheduled run)")

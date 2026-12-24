@@ -1,12 +1,12 @@
-# claude-zellij
+# Re-Zellij
 
-**Reboot without losing your place.** `claude-zellij` backs up every [Zellij](https://zellij.dev) session together
-with the [Claude Code](https://claude.com/claude-code) conversation running in each pane, and rebuilds all of it with
-one command: same sessions, same tabs, each pane back on its own conversation.
+**Restore each Claude Code conversation to its original Zellij pane after a reboot.**
+
+Run `re-zellij snapshot` before restarting. Afterward, `re-zellij restore` rebuilds your sessions, tabs and panes and resumes saved conversations.
 
 ```console
-$ claude-zellij snapshot          # before the reboot
-$ claude-zellij restore           # after it
+$ re-zellij snapshot          # before the reboot
+$ re-zellij restore           # after it
 $ zellij attach work
 ```
 
@@ -16,13 +16,13 @@ If you keep many Claude Code conversations open, one per Zellij tab, a reboot is
 session, but all it knows about a pane is that it ran `claude`. Which of your conversations was in which tab is gone,
 and you are left picking through `claude --resume` for every pane.
 
-`claude-zellij` records that missing link. For every pane it finds the Claude process running there and the
+`re-zellij` records that missing link. For every pane it finds the Claude process running there and the
 conversation that process holds, and saves it next to the Zellij layout.
 
 ## What a snapshot looks like
 
 ```console
-$ claude-zellij snapshot
+$ re-zellij snapshot
 snapshot taken 2026-03-02 18:41:07
 
 work
@@ -35,7 +35,7 @@ work
 blog
   [1] drafts                 claude --resume b71e44d9-…-0c9f2e6a1d58      Post about terminal multiplexers    ~/writing
 
-saved -> ~/.local/state/claude-zellij/snapshot.json
+saved -> ~/.local/state/re-zellij/snapshot.json
 ```
 
 Each line is one pane: its tab, the command that will bring it back, the conversation title, and the folder.
@@ -45,26 +45,28 @@ Each line is one pane: its tab, the command that will bring it back, the convers
 Needs [uv](https://docs.astral.sh/uv/) (or any Python 3.10+), Zellij and Claude Code. There are no other dependencies.
 
 ```bash
-uv tool install git+https://github.com/sandy1618/claude-zellij
+uv tool install git+https://github.com/sandy1618/re-zellij
 ```
 
 Or from a clone:
 
 ```bash
-git clone https://github.com/sandy1618/claude-zellij
-uv tool install ./claude-zellij
+git clone https://github.com/sandy1618/re-zellij
+uv tool install ./re-zellij
 ```
 
-Without uv: `pipx install git+https://github.com/sandy1618/claude-zellij`.
+Without uv: `pipx install git+https://github.com/sandy1618/re-zellij`.
+
+Existing installations can keep using `claude-zellij` as an alias. Re-Zellij reuses the old snapshot directory when it contains a snapshot and the new one does not.
 
 ## Use
 
 | Command | What it does |
 |---|---|
-| `claude-zellij snapshot` | Save every Zellij session and the conversation in each pane. |
-| `claude-zellij list` | Show the saved snapshot. |
-| `claude-zellij restore --dry-run` | Print what a restore would open, and change nothing. |
-| `claude-zellij restore` | Rebuild the sessions in the background. |
+| `re-zellij snapshot` | Save every Zellij session and the conversation in each pane. |
+| `re-zellij list` | Show the saved snapshot. |
+| `re-zellij restore --dry-run` | Print what a restore would open, and change nothing. |
+| `re-zellij restore` | Rebuild the sessions in the background. |
 
 Options for `restore`:
 
@@ -158,21 +160,21 @@ A snapshot describes one moment. Take one before a planned reboot, or schedule i
 cron, every 10 minutes:
 
 ```cron
-*/10 * * * * $HOME/.local/bin/claude-zellij snapshot --quiet
+*/10 * * * * $HOME/.local/bin/re-zellij snapshot --quiet
 ```
 
-macOS launchd, saved as `~/Library/LaunchAgents/claude-zellij.snapshot.plist` and loaded with
-`launchctl load ~/Library/LaunchAgents/claude-zellij.snapshot.plist` (replace `YOU` with your user name):
+macOS launchd, saved as `~/Library/LaunchAgents/re-zellij.snapshot.plist` and loaded with
+`launchctl load ~/Library/LaunchAgents/re-zellij.snapshot.plist` (replace `YOU` with your user name):
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>Label</key><string>claude-zellij.snapshot</string>
+    <key>Label</key><string>re-zellij.snapshot</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/YOU/.local/bin/claude-zellij</string>
+        <string>/Users/YOU/.local/bin/re-zellij</string>
         <string>snapshot</string>
         <string>--quiet</string>
     </array>
@@ -190,7 +192,7 @@ macOS launchd, saved as `~/Library/LaunchAgents/claude-zellij.snapshot.plist` an
 You can rehearse a restore without touching your live sessions and without opening any conversation twice:
 
 ```bash
-claude-zellij restore --lazy --name-prefix trial_     # builds trial_work, trial_blog, … with every pane waiting
+re-zellij restore --lazy --name-prefix trial_     # builds trial_work, trial_blog, … with every pane waiting
 zellij attach trial_work                              # look around; nothing starts until you press Enter in a pane
 zellij delete-session --force trial_work              # clean up
 ```
@@ -199,9 +201,9 @@ zellij delete-session --force trial_work              # clean up
 
 | Path | Content |
 |---|---|
-| `~/.local/state/claude-zellij/snapshot.json` | The current snapshot. `$XDG_STATE_HOME` is honoured. |
-| `~/.local/state/claude-zellij/snapshot.<time>.json` | Earlier snapshots, the newest 40. |
-| `~/.local/state/claude-zellij/layouts/` | The Zellij layouts written by the last restore. |
+| `~/.local/state/re-zellij/snapshot.json` | The current snapshot. `$XDG_STATE_HOME` is honoured. |
+| `~/.local/state/re-zellij/snapshot.<time>.json` | Earlier snapshots, the newest 40. |
+| `~/.local/state/re-zellij/layouts/` | The Zellij layouts written by the last restore. |
 
 A snapshot contains folder paths, tab names and conversation titles. It never contains the conversations themselves,
 and nothing leaves your machine. Treat it as private all the same, and do not commit it anywhere.
@@ -225,10 +227,10 @@ and nothing leaves your machine. Treat it as private all the same, and do not co
 ## Development
 
 ```bash
-git clone https://github.com/sandy1618/claude-zellij && cd claude-zellij
+git clone https://github.com/sandy1618/re-zellij && cd re-zellij
 uv sync
 uv run pytest
-uv run claude-zellij list
+uv run re-zellij list
 ```
 
 The tests cover parsing, the pane → conversation lookup and layout generation. They need neither Zellij nor Claude

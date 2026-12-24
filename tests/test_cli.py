@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from claude_zellij import cli
+from re_zellij import cli
 
 SID = "11111111-2222-3333-4444-555555555555"
 JOB_SID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
