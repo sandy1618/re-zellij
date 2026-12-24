@@ -2,33 +2,48 @@ name: Distribution checks
 on:
   workflow_dispatch:
     inputs:
-      mac:
+      runner:
         description: Homebrew runner
         type: choice
         default: macos-latest
         options:
           - macos-latest
           - macos-15-intel
+          - ubuntu-latest
 permissions:
   contents: read
 jobs:
   homebrew:
-    runs-on: ${{ inputs.mac }}
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 15
     steps:
-      - name: Install from the public tap and test the formula
+      - name: Locate Homebrew on Linux
+        if: runner.os == 'Linux'
+        run: |
+          if ! test -x /home/linuxbrew/.linuxbrew/bin/brew; then
+            curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh -o brew-install.sh
+            NONINTERACTIVE=1 bash brew-install.sh
+          fi
+          echo /home/linuxbrew/.linuxbrew/bin >> "$GITHUB_PATH"
+      - name: Add the public tap
         run: |
           brew tap sandy1618/re-zellij https://github.com/sandy1618/re-zellij.git
           if brew help trust >/dev/null 2>&1; then
             brew trust --formula sandy1618/re-zellij/re-zellij
           fi
-          brew install sandy1618/re-zellij/re-zellij
+      - name: Install Re:Zellij and dependencies
+        run: brew install sandy1618/re-zellij/re-zellij
+      - name: Test the formula
+        run: |
           brew test sandy1618/re-zellij/re-zellij
           re-zellij --version
           zellij --version
+      - name: Restore a test session
+        run: |
           curl -fsSL "https://raw.githubusercontent.com/sandy1618/re-zellij/$GITHUB_SHA/tests/roundtrip.sh" -o test.sh
           PATH="$(brew --prefix python@3.14)/libexec/bin:$PATH" bash test.sh
-          brew uninstall re-zellij
+      - name: Uninstall
+        run: brew uninstall re-zellij
   installer:
     strategy:
       fail-fast: false
