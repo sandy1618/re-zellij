@@ -107,7 +107,6 @@ zellij delete-session --force trial_work              # clean up
 
 Snapshots and generated layouts can expose working directories, commands, arguments, tab names and conversation titles.
 Keep them private. A snapshot references Claude Code history by ID. It does not copy the transcript.
-If the new snapshot is absent, Re:Zellij checks the legacy `claude-zellij` state directory and keeps using it when a snapshot exists there.
 
 `CLAUDE_CONFIG_DIR` is honoured if your Claude Code data is not in `$HOME/.claude`.
 

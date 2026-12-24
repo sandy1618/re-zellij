@@ -33,16 +33,13 @@ uv tool install git+https://github.com/sandy1618/re-zellij
 ```
 
 <details>
-<summary>Install with pipx, from a clone, or upgrade from claude-zellij</summary>
+<summary>Install with pipx or from a local clone</summary>
 
 ```bash
 pipx install git+https://github.com/sandy1618/re-zellij
 ```
 
 From the root of a local clone, run `uv tool install --editable .`.
-
-If you installed the old package with uv, run `uv tool uninstall claude-zellij` before installing
-Re:Zellij. Update scheduled commands to use `re-zellij`. Your existing snapshot stays in place.
 
 </details>
 
@@ -128,8 +125,7 @@ For uv tool and pipx installations, run `re-zellij uninstall` and confirm when p
 Use `re-zellij uninstall --dry-run` to preview the command or `--yes` to skip confirmation.
 
 This removes the CLI and leaves your snapshots, layouts, Claude history and running Zellij sessions alone.
-Remove any cron or launchd jobs you configured separately. If you have an older version, use
-`uv tool uninstall re-zellij` or `pipx uninstall re-zellij` directly.
+Remove any cron or launchd jobs you configured separately.
 
 ## Contributing
 
