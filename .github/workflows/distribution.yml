@@ -1,10 +1,19 @@
 name: Distribution checks
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: Homebrew runner
+        type: choice
+        default: macos-latest
+        options:
+          - macos-latest
+          - macos-15-intel
 permissions:
   contents: read
 jobs:
   homebrew:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 15
     steps:
       - name: Install from the public tap and test the formula
@@ -17,6 +26,8 @@ jobs:
           brew test sandy1618/re-zellij/re-zellij
           re-zellij --version
           zellij --version
+          curl -fsSL "https://raw.githubusercontent.com/sandy1618/re-zellij/$GITHUB_SHA/tests/roundtrip.sh" -o test.sh
+          PATH="$(brew --prefix python@3.14)/libexec/bin:$PATH" bash test.sh
           brew uninstall re-zellij
   installer:
     strategy:
