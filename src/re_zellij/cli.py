@@ -1,6 +1,7 @@
 """Back up Zellij sessions together with the Claude Code conversation in each pane, and rebuild them after a reboot.
 
     re-zellij snapshot            # before the reboot: save every zellij session, its tabs and the conversation per pane
+    re-zellij uninstall          # remove the CLI and keep snapshots
     re-zellij list                # show the saved snapshot
     re-zellij restore --dry-run   # after the reboot: print what would be opened
     re-zellij restore             # rebuild every zellij session in the background, each pane on its conversation
@@ -711,6 +712,36 @@ def restore(args) -> None:
     print("attach with:  " + "   ".join(f"zellij attach {n}" for n in created) if created else "no zellij session was created")
 
 
+def uninstall(args: argparse.Namespace) -> None:
+    """Only ask a package manager to remove the environment running this command."""
+    prefix = Path(sys.prefix).resolve()
+    if (prefix / "uv-receipt.toml").is_file():
+        query = ["uv", "tool", "dir"]
+        command = ["uv", "tool", "uninstall", "re-zellij"]
+    elif (prefix / "pipx_metadata.json").is_file():
+        query = ["pipx", "environment", "--value", "PIPX_LOCAL_VENVS"]
+        command = ["pipx", "uninstall", "re-zellij"]
+    else:
+        sys.exit("No uv tool or pipx installation detected. Use the original installer to remove re-zellij.")
+
+    try:
+        root = subprocess.check_output(query, text=True).strip()
+        if not root or (Path(root) / "re-zellij").resolve() != prefix:
+            sys.exit("The package manager points to a different installation. Nothing was removed.")
+        print(f"Run {' '.join(command)} and keep snapshots and layouts.")
+        if args.dry_run:
+            return
+        if not args.yes:
+            if not sys.stdin.isatty():
+                sys.exit("Use --yes to uninstall without a prompt.")
+            if input("Uninstall Re:Zellij? [y/N] ").strip().lower() not in ("y", "yes"):
+                print("Cancelled.")
+                return
+        subprocess.run(command, check=True)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        sys.exit(f"Unable to uninstall Re:Zellij: {exc}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="re-zellij", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -731,6 +762,10 @@ def main() -> None:
     r.add_argument("--name-prefix", default="", metavar="PREFIX",
                    help="create the sessions as PREFIX<name>: a trial restore next to the live sessions (use with --lazy)")
     r.set_defaults(fn=restore)
+    u = sub.add_parser("uninstall", help="remove the CLI and keep snapshots and layouts")
+    u.add_argument("--dry-run", action="store_true", help="show the uninstall command without running it")
+    u.add_argument("-y", "--yes", action="store_true", help="skip confirmation")
+    u.set_defaults(fn=uninstall)
     a = ap.parse_args()
     a.fn(a)
 

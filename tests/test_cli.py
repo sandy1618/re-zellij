@@ -279,3 +279,40 @@ def test_server_env_drops_what_a_claude_session_adds(monkeypatch):
     assert "GIT_EDITOR" not in env
     assert env["CLAUDE_CONFIG_DIR"] == "/somewhere" and env["EDITOR"] == "vim"
     assert cli.os.path.dirname(cli.sys.executable) not in env["PATH"].split(cli.os.pathsep)
+
+
+@pytest.mark.parametrize("receipt,command", [
+    ("uv-receipt.toml", ["uv", "tool", "uninstall", "re-zellij"]),
+    ("pipx_metadata.json", ["pipx", "uninstall", "re-zellij"]),
+])
+def test_uninstall(tmp_path, monkeypatch, receipt, command):
+    prefix = tmp_path / "re-zellij"
+    prefix.mkdir()
+    (prefix / receipt).touch()
+    monkeypatch.setattr(cli.sys, "prefix", str(prefix))
+    monkeypatch.setattr(cli.subprocess, "check_output", lambda *a, **kw: str(tmp_path))
+    calls = []
+    monkeypatch.setattr(cli.subprocess, "run", lambda cmd, check: calls.append(cmd))
+    monkeypatch.setattr(cli.sys, "argv", ["re-zellij", "uninstall", "--dry-run"])
+    cli.main()
+    assert not calls
+    monkeypatch.setattr(cli.sys, "argv", ["re-zellij", "uninstall"])
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda _: "")
+    cli.main()
+    assert not calls
+    monkeypatch.setattr(cli.sys, "argv", ["re-zellij", "uninstall", "--yes"])
+    cli.main()
+    assert calls == [command]
+
+
+def test_uninstall_refuses_other_environment(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli.sys, "prefix", str(tmp_path))
+    monkeypatch.setattr(cli.subprocess, "run", lambda *a, **kw: pytest.fail("unexpected uninstall"))
+    monkeypatch.setattr(cli.sys, "argv", ["re-zellij", "uninstall", "--yes"])
+    with pytest.raises(SystemExit, match="original installer"):
+        cli.main()
+    (tmp_path / "uv-receipt.toml").touch()
+    monkeypatch.setattr(cli.subprocess, "check_output", lambda *a, **kw: str(tmp_path))
+    with pytest.raises(SystemExit, match="different installation"):
+        cli.main()
