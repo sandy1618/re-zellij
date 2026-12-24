@@ -5,7 +5,7 @@
 <h1 align="center">Re:Zellij</h1>
 
 <p align="center">
-  Restore each Claude Code conversation to its original Zellij pane after a reboot.
+  <strong>Re:store your Zellij sessions.<br>Re:incarnate your Claude Code conversations.</strong>
 </p>
 
 <p align="center">
@@ -16,11 +16,11 @@
   <a href="LICENSE">MIT license</a>
 </p>
 
-You had three tabs open. In one, Claude was debugging the API. In another, it was writing tests.
-The third was following a log. After a restart, how do you know which conversation belongs in which tab?
+Every conversation has a home. The API fix belongs in the left pane, the test rewrite in the right.
+After a reboot, Re:Zellij brings each one back where you left it.
 
-Re:Zellij saves the conversation ID alongside each pane’s working directory and layout.
-When you restore, it runs `claude --resume` in the right place for each conversation.
+Take a snapshot before you restart. Then run `re-zellij restore` to rebuild your tabs and splits
+and resume each saved conversation in its original pane and working directory.
 
 ## Quick start
 
