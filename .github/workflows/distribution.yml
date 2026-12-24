@@ -18,3 +18,29 @@ jobs:
           re-zellij --version
           zellij --version
           brew uninstall re-zellij
+  installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Install, restore a test session, and uninstall
+        shell: bash
+        run: |
+          export HOME="$RUNNER_TEMP/clean"
+          mkdir -p "$HOME"
+          cd "$HOME"
+          export PATH=/usr/bin:/bin
+          curl -fsSL https://raw.githubusercontent.com/sandy1618/re-zellij/main/install.sh -o install.sh
+          bash install.sh
+          export PATH="$HOME/.local/bin:$PATH"
+          zellij --version
+          re-zellij --version
+          bash install.sh
+          curl -fsSL "https://raw.githubusercontent.com/sandy1618/re-zellij/$GITHUB_SHA/tests/roundtrip.sh" -o test.sh
+          bash test.sh
+          re-zellij uninstall --yes
+          test ! -e "$HOME/.local/bin/re-zellij"
+          zellij --version

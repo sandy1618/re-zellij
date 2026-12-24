@@ -272,10 +272,12 @@ def test_server_env_drops_what_a_claude_session_adds(monkeypatch):
     monkeypatch.setenv("CLAUDE_CODE_ENTRYPOINT", "cli")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", "/somewhere")  # the user's own setting stays
     monkeypatch.setenv("ZELLIJ_SESSION_NAME", "work")
+    monkeypatch.setenv("ZELLIJ_SOCKET_DIR", "/test/sockets")
     monkeypatch.setenv("GIT_EDITOR", "true")
     monkeypatch.setenv("EDITOR", "vim")
     env = cli.server_env()
     assert "CLAUDECODE" not in env and "CLAUDE_CODE_ENTRYPOINT" not in env and "ZELLIJ_SESSION_NAME" not in env
+    assert env["ZELLIJ_SOCKET_DIR"] == "/test/sockets"
     assert "GIT_EDITOR" not in env
     assert env["CLAUDE_CONFIG_DIR"] == "/somewhere" and env["EDITOR"] == "vim"
     assert cli.os.path.dirname(cli.sys.executable) not in env["PATH"].split(cli.os.pathsep)

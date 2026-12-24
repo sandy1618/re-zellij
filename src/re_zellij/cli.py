@@ -612,6 +612,9 @@ def server_env() -> dict[str, str]:
         drop |= {"GIT_EDITOR", "COREPACK_ENABLE_AUTO_PIN", "NoDefaultCurrentDirectoryInExePath"}
     prefixes = ("CLAUDE_CODE_", "CODEX_COMPANION_", "ZELLIJ", "UV_RUN_")
     env = {k: v for k, v in os.environ.items() if k not in drop and not k.startswith(prefixes)}
+    # Keep restores in the same socket namespace as the session lookup.
+    if "ZELLIJ_SOCKET_DIR" in os.environ:
+        env["ZELLIJ_SOCKET_DIR"] = os.environ["ZELLIJ_SOCKET_DIR"]
     # `uv run` puts its own python first on PATH (and may set VIRTUAL_ENV): not part of the user's shell
     own = {os.path.dirname(sys.executable), os.path.join(sys.prefix, "bin"), os.path.join(sys.base_prefix, "bin")}
     env["PATH"] = os.pathsep.join(d for d in env.get("PATH", "").split(os.pathsep) if d and d not in own)
