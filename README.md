@@ -1,241 +1,139 @@
-# Re-Zellij
+<p align="center">
+  <img src="assets/banner.svg" width="100%" alt="Re:Zellij — Return by Reboot.">
+</p>
 
-**Restore each Claude Code conversation to its original Zellij pane after a reboot.**
+<h1 align="center">Re:Zellij</h1>
 
-Run `re-zellij snapshot` before restarting. Afterward, `re-zellij restore` rebuilds your sessions, tabs and panes and resumes saved conversations.
+<p align="center">
+  Restore each Claude Code conversation to its original Zellij pane after a reboot.
+</p>
 
-```console
-$ re-zellij snapshot          # before the reboot
-$ re-zellij restore           # after it
-$ zellij attach work
-```
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#what-comes-back">What comes back</a> ·
+  <a href="docs/guide.md#keep-the-snapshot-fresh">Automatic snapshots</a> ·
+  <a href="docs/guide.md#how-it-works">How it works</a> ·
+  <a href="LICENSE">MIT license</a>
+</p>
 
-## The problem
+You had three tabs open. In one, Claude was debugging the API. In another, it was writing tests.
+The third was following a log. After a restart, how do you know which conversation belongs in which tab?
 
-If you keep many Claude Code conversations open, one per Zellij tab, a reboot is expensive. Zellij can resurrect a
-session, but all it knows about a pane is that it ran `claude`. Which of your conversations was in which tab is gone,
-and you are left picking through `claude --resume` for every pane.
+Re:Zellij saves the conversation ID alongside each pane’s working directory and layout.
+When you restore, it runs `claude --resume` in the right place for each conversation.
 
-`re-zellij` records that missing link. For every pane it finds the Claude process running there and the
-conversation that process holds, and saves it next to the Zellij layout.
+## Quick start
 
-## What a snapshot looks like
-
-```console
-$ re-zellij snapshot
-snapshot taken 2026-03-02 18:41:07
-
-work
-  [1] api                    claude --resume 3f9c1b6e-…-a41d0c77e2b9      Rate limiter for the public API     ~/code/shop
-  [2] frontend               claude --resume 8d2a70c4-…-5be391f0a6d3      Checkout form validation            ~/code/shop/web
-                             shell                                        Pane #2                             ~/code/shop/web
-  [3] migrations             claude attach 5c0e9a12                       Backfill order totals               ~/code/shop
-  [4] logs                   tail -f app.log  (waits for ENTER)           tail -f app.log                     ~/code/shop
-
-blog
-  [1] drafts                 claude --resume b71e44d9-…-0c9f2e6a1d58      Post about terminal multiplexers    ~/writing
-
-saved -> ~/.local/state/re-zellij/snapshot.json
-```
-
-Each line is one pane: its tab, the command that will bring it back, the conversation title, and the folder.
-
-## Install
-
-Needs [uv](https://docs.astral.sh/uv/) (or any Python 3.10+), Zellij and Claude Code. There are no other dependencies.
+You’ll need [Zellij](https://zellij.dev/), [Claude Code](https://claude.com/claude-code) and
+[uv](https://docs.astral.sh/uv/). Re:Zellij uses Python 3.10+ with no third-party runtime dependencies.
+Developed on macOS with Zellij 0.45 and Claude Code 2.1. Linux support has had limited testing.
 
 ```bash
 uv tool install git+https://github.com/sandy1618/re-zellij
 ```
 
-Or from a clone:
+<details>
+<summary>Install with pipx, from a clone, or upgrade from claude-zellij</summary>
 
 ```bash
-git clone https://github.com/sandy1618/re-zellij
-uv tool install ./re-zellij
+pipx install git+https://github.com/sandy1618/re-zellij
 ```
 
-Without uv: `pipx install git+https://github.com/sandy1618/re-zellij`.
+From the root of a local clone, run `uv tool install --editable .`.
 
-Existing installations can keep using `claude-zellij` as an alias. Re-Zellij reuses the old snapshot directory when it contains a snapshot and the new one does not.
-
-## Use
-
-| Command | What it does |
-|---|---|
-| `re-zellij snapshot` | Save every Zellij session and the conversation in each pane. |
-| `re-zellij list` | Show the saved snapshot. |
-| `re-zellij restore --dry-run` | Print what a restore would open, and change nothing. |
-| `re-zellij restore` | Rebuild the sessions in the background. |
-
-Options for `restore`:
-
-| Option | Effect |
-|---|---|
-| `--only NAME` | Restore only this Zellij session. Repeat it for several. |
-| `--lazy` | Each Claude pane waits for Enter before it starts, so nothing loads until you look at it. |
-| `--pause SECONDS` | Time between two Claude starts (default 3). Many starts at once compete for CPU and network. |
-| `--include-exited` | Also rebuild sessions that had already exited when the snapshot was taken. |
-| `--name-prefix PREFIX` | Create the sessions as `PREFIX<name>`, next to the live ones. See [Try it safely](#try-it-safely). |
-
-`snapshot` takes `--quiet` (for scheduled runs) and `--force` (overwrite the snapshot even when no Zellij session is
-running, which it otherwise refuses, so a snapshot taken right after a reboot cannot wipe the good one).
-
-After a restore the sessions run in the background. Attach from any terminal with `zellij attach <name>`.
-
-## What comes back
-
-| Pane at snapshot time | After restore |
-|---|---|
-| Claude with a conversation | `claude --resume <id>` in the same folder, with the same flags (`--model`, `--permission-mode`, …). A prompt given on the original command line is never replayed. |
-| Claude showing a background job | `claude attach <job>`. If the job has been removed since, the job's conversation is resumed instead. |
-| Agent view (`claude agents`) | `claude agents`. |
-| Claude that was opened but never used | A new, empty `claude`. |
-| Plain shell | A shell in the same folder. |
-| Any other program (`vim`, `tail -f`, `ssh`, …) | The same command, suspended: it runs when you press Enter in the pane. |
-
-Also restored: tab names and order, the focused tab, splits (rebuilt from pane positions), floating panes, the tab
-and status bars, and swap layouts. Claude panes go through your interactive shell, so they get the same environment as
-when you type `claude` yourself, and they drop back to a shell when Claude exits.
-
-Not restored: scrollback, the size of your terminal, and Claude sessions outside Zellij (IDE terminals, the desktop
-app). Those are listed in the snapshot with their resume command so you can reopen them by hand.
-
-Restore is safe to run twice. A Zellij session that is already running is left alone, except that conversations not
-open anywhere are added to it, one tab each.
-
-## How it works
-
-<!-- diagram: diagrams/README-1-bf81635e04.svg -->
-![Snapshot: Zellij pane to claude process to conversation id, saved in snapshot.json. Restore: a generated Zellij layout starts each pane on its conversation.](diagrams/README-1-bf81635e04.svg)
-
-<details><summary>Mermaid source</summary>
-
-```mermaid
-flowchart LR
-    subgraph S["snapshot"]
-        direction TB
-        P["Zellij pane"] --> C["claude process in that pane"]
-        C --> R["its PID.json record"]
-        R --> I["conversation id, or background job"]
-        L["Zellij tabs and panes"]
-    end
-    F[("snapshot.json")]
-    subgraph T["restore"]
-        direction TB
-        K["Zellij layout, generated"] --> Z["new Zellij session"]
-        Z --> A["claude --resume ID"]
-        Z --> B["claude attach JOB"]
-    end
-    I --> F
-    L --> F
-    F --> K
-```
+If you installed the old package with uv, run `uv tool uninstall claude-zellij` before installing
+Re:Zellij. The old command remains available as an alias. Your existing snapshot stays in place.
 
 </details>
 
-**Snapshot.** Zellij puts `ZELLIJ_SESSION_NAME` and `ZELLIJ_PANE_ID` in the environment of everything it starts, so
-each `claude` process says which pane it lives in. Claude Code keeps a small record per running process in
-`~/.claude/sessions/<pid>.json` with the id of the conversation it holds. Joining the two gives pane → conversation.
-Tabs, pane positions and commands come from `zellij action list-tabs`, `list-panes` and `dump-layout`.
-
-Two details matter in practice:
-
-- A conversation can be handed to a **background job**. The process in the pane then only displays the job
-  (`parkedJobId` in its record), so the snapshot follows it to the job rather than saving the stale id.
-- Process ids are reused. A record is only trusted when its start time matches the process that has the pid now.
-
-**Restore.** For each session a Zellij layout is generated from the snapshot and the session is created with
-`zellij attach --create-background`. If Zellij still holds an exited copy of the session, that copy is deleted first
-(its layout is kept inside the snapshot). Claude panes start a few seconds apart.
-
-Zellij is started with a cleaned environment. If you run the restore from inside a Claude Code session, that session's
-own variables would otherwise leak into every pane, and a Claude started with them considers itself a child session.
-
-## Keep the snapshot fresh
-
-A snapshot describes one moment. Take one before a planned reboot, or schedule it so an unplanned one is covered too.
-`snapshot --quiet` prints nothing, and the last 40 snapshots are kept.
-
-cron, every 10 minutes:
-
-```cron
-*/10 * * * * $HOME/.local/bin/re-zellij snapshot --quiet
-```
-
-macOS launchd, saved as `~/Library/LaunchAgents/re-zellij.snapshot.plist` and loaded with
-`launchctl load ~/Library/LaunchAgents/re-zellij.snapshot.plist` (replace `YOU` with your user name):
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key><string>re-zellij.snapshot</string>
-    <key>ProgramArguments</key>
-    <array>
-        <string>/Users/YOU/.local/bin/re-zellij</string>
-        <string>snapshot</string>
-        <string>--quiet</string>
-    </array>
-    <key>StartInterval</key><integer>600</integer>
-    <key>EnvironmentVariables</key>
-    <dict>
-        <key>PATH</key><string>/Users/YOU/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
-    </dict>
-</dict>
-</plist>
-```
-
-## Try it safely
-
-You can rehearse a restore without touching your live sessions and without opening any conversation twice:
+**Before restarting**, save your work in each application. With your Zellij sessions running, take a snapshot and check the saved pane assignments.
 
 ```bash
-re-zellij restore --lazy --name-prefix trial_     # builds trial_work, trial_blog, … with every pane waiting
-zellij attach trial_work                              # look around; nothing starts until you press Enter in a pane
-zellij delete-session --force trial_work              # clean up
+re-zellij snapshot
+re-zellij list
 ```
 
-## Where things are stored
+Here’s an abbreviated example for a session named `work`.
 
-| Path | Content |
-|---|---|
-| `~/.local/state/re-zellij/snapshot.json` | The current snapshot. `$XDG_STATE_HOME` is honoured. |
-| `~/.local/state/re-zellij/snapshot.<time>.json` | Earlier snapshots, the newest 40. |
-| `~/.local/state/re-zellij/layouts/` | The Zellij layouts written by the last restore. |
+```text
+work
+  [1] api      claude --resume 3f9c1b6e-…    Debug the API timeout    shop/api
+  [2] tests    claude --resume 8d2a70c4-…    Test retry behavior      shop/tests
+  [3] logs     tail -f app.log  (waits for ENTER)                     shop
+```
 
-A snapshot contains folder paths, tab names and conversation titles. It never contains the conversations themselves,
-and nothing leaves your machine. Treat it as private all the same, and do not commit it anywhere.
+Check for a resume ID or an attachment command next to each conversation you care about.
+A pane marked `new: no saved conversation` will open a fresh Claude session.
 
-`CLAUDE_CONFIG_DIR` is honoured if your Claude Code data is not in `~/.claude`.
-
-## Limits
-
-- It reads files Claude Code does not document (`sessions/<pid>.json`, `jobs/<id>/state.json`). A Claude Code update
-  can change them. Developed against Claude Code 2.1 and Zellij 0.45; it needs a Zellij whose `list-panes` and
-  `list-tabs` actions support `--json`.
-- Developed and used on macOS. Linux is supported in the code (process environments are read from `/proc`) but has
-  seen little testing. Reports are welcome.
-- Background-job panes come back through `claude attach`, which depends on Claude Code reopening a job that is no
-  longer running.
-- Zellij session names containing spaces are not matched on macOS.
-- Stacked panes are restored one under the other.
-- A session that had exited before any snapshot saw it running can only be restored with Zellij's own layout, which
-  does not know the conversations.
-
-## Development
+**After restarting**, preview the plan, restore in the background, then attach. Replace `work` with a name from your snapshot.
 
 ```bash
-git clone https://github.com/sandy1618/re-zellij && cd re-zellij
-uv sync
-uv run pytest
-uv run re-zellij list
+re-zellij restore --dry-run
+re-zellij restore
+zellij attach work
 ```
 
-The tests cover parsing, the pane → conversation lookup and layout generation. They need neither Zellij nor Claude
-Code.
+> [!TIP]
+> Short on RAM? Use `re-zellij restore --lazy` in place of the regular restore.
+> Your tabs come back immediately and each Claude pane waits for Enter before launching.
+
+## What comes back
+
+| Before the reboot | After restore |
+| --- | --- |
+| Claude Code conversation | Resumes by ID in its working directory. The original prompt is never replayed. |
+| Background job | Reattaches with `claude attach`. If the job is gone, Re:Zellij tries the saved conversation ID. |
+| Agent view | Reopens `claude agents`. |
+| Unused Claude pane | Opens a fresh Claude session. |
+| Shell | Opens in the saved directory. |
+| Editor, SSH session or other command | Shows the command and waits for Enter to run it again. |
+
+Re:Zellij rebuilds tab order, names, focus, splits, floating panes and bars. Stacked panes become vertical splits.
+If a session is already running, restore adds missing conversations in new tabs and skips conversations already open.
+
+> [!IMPORTANT]
+> A snapshot saves the layout and references to local Claude history. It cannot recover deleted transcripts,
+> unsaved editor buffers, shell state, scrollback or running processes. Claude sessions outside Zellij require manual recovery.
+> Keep snapshots and generated layouts private. Commands and arguments can contain sensitive information.
+
+## Choose what to restore
+
+```bash
+# Restore two sessions and stagger Claude launches by five seconds
+re-zellij restore --only work --only blog --pause 5
+
+# Preview sessions that had already exited as well as those that were running
+re-zellij restore --include-exited --dry-run
+
+# Preview a separate copy without starting anything
+re-zellij restore --only work --name-prefix trial_ --lazy --dry-run
+```
+
+The default delay is three seconds. A restore can replace an exited Zellij session of the same name.
+Use the [trial restore guide](docs/guide.md#try-it-safely) to inspect a separate copy before rebooting.
+
+## Keep a recent snapshot
+
+Run `re-zellij snapshot --quiet` on a schedule with [cron or macOS launchd](docs/guide.md#keep-the-snapshot-fresh).
+Re:Zellij keeps up to 40 earlier snapshots. If no session is running, it protects your last snapshot
+unless you explicitly pass `--force`.
+
+**Missing a conversation?** Check `re-zellij list` first. If the ID is there, verify that Claude Code can
+resume it in the original directory with the same Claude configuration. If the ID is missing, check
+the [storage locations](docs/guide.md#where-things-are-stored) and [known limits](docs/guide.md#limits).
+
+## Contributing
+
+From a clone, run the tests with `uv run python -m pytest`. The suite covers process matching, conversation lookup
+and layout generation without launching Zellij or Claude Code.
+
+[Open an issue](https://github.com/sandy1618/re-zellij/issues) with your OS, Zellij version, Claude Code version
+and a minimal reproduction. Please redact paths, prompts, identifiers and command arguments.
 
 ## License
 
-[MIT](LICENSE). This is an independent project, not affiliated with Anthropic or the Zellij contributors.
+[MIT](LICENSE). Re:Zellij is an independent project with no affiliation to Anthropic or the Zellij contributors.
+
+<p align="center">
+  <img src="assets/icon.svg" width="68" alt="Re:Zellij terminal icon">
+</p>
