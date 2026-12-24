@@ -767,6 +767,8 @@ def main() -> None:
     u.add_argument("-y", "--yes", action="store_true", help="skip confirmation")
     u.set_defaults(fn=uninstall)
     a = ap.parse_args()
+    if a.cmd in ("snapshot", "restore") and not shutil.which("zellij"):
+        ap.error("Zellij is missing from PATH. Run the Re:Zellij installer or install Zellij from https://zellij.dev/documentation/installation")
     a.fn(a)
 
 

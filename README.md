@@ -24,22 +24,45 @@ and resume each saved conversation in its original pane and working directory.
 
 ## Quick start
 
-You’ll need [Zellij](https://zellij.dev/), [Claude Code](https://claude.com/claude-code) and
-[uv](https://docs.astral.sh/uv/). Re:Zellij uses Python 3.10+ with no third-party runtime dependencies.
-Developed on macOS with Zellij 0.45 and Claude Code 2.1. Linux support has had limited testing.
+**macOS and Linux** · Run this in Bash or Zsh to install Re:Zellij for your user account.
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/sandy1618/re-zellij/main/install.sh)
+```
+
+The [installer](install.sh) uses the Zellij on your PATH. If it’s missing, the installer downloads
+[Zellij 0.46.2](https://github.com/zellij-org/zellij/releases/tag/v0.46.2) for Apple Silicon, Intel Mac,
+Linux x86-64 or Linux ARM64 and verifies its SHA-256 checksum. It installs [uv](https://docs.astral.sh/uv/)
+if needed. Follow any PATH instructions it prints.
+
+Install [Claude Code](https://claude.com/claude-code) separately to resume conversations.
+New to Zellij? Run `zellij` to start a session, then run `claude` inside a pane.
+
+<details>
+<summary>Install with Homebrew</summary>
+
+```bash
+brew tap sandy1618/re-zellij https://github.com/sandy1618/re-zellij.git
+brew install sandy1618/re-zellij/re-zellij
+```
+
+Homebrew manages both Zellij and Python for this installation.
+
+</details>
+
+<details>
+<summary>Install from a clone, with uv, or with pipx</summary>
+
+From the root of a clone, run `bash install.sh --local` to include Zellij if needed.
+
+If you already have [Zellij](https://zellij.dev/documentation/installation), choose one of these Python installation methods.
+Direct uv and pipx installs only install Re:Zellij. Python 3.10+ is required.
 
 ```bash
 uv tool install git+https://github.com/sandy1618/re-zellij
-```
-
-<details>
-<summary>Install with pipx or from a local clone</summary>
-
-```bash
+# or
 pipx install git+https://github.com/sandy1618/re-zellij
 ```
-
-From the root of a local clone, run `uv tool install --editable .`.
 
 </details>
 
@@ -121,10 +144,10 @@ the [storage locations](docs/guide.md#where-things-are-stored) and [known limits
 
 ## Uninstall
 
-For uv tool and pipx installations, run `re-zellij uninstall` and confirm when prompted.
+For Homebrew, run `brew uninstall re-zellij`. For the install script, uv or pipx, run `re-zellij uninstall` and confirm when prompted.
 Use `re-zellij uninstall --dry-run` to preview the command or `--yes` to skip confirmation.
 
-This removes the CLI and leaves your snapshots, layouts, Claude history and running Zellij sessions alone.
+The script’s uninstall command keeps Zellij and uv installed. Uninstalling Re:Zellij leaves your snapshots, layouts, Claude history and running Zellij sessions alone.
 Remove any cron or launchd jobs you configured separately.
 
 ## Contributing

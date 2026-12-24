@@ -316,3 +316,13 @@ def test_uninstall_refuses_other_environment(tmp_path, monkeypatch):
     monkeypatch.setattr(cli.subprocess, "check_output", lambda *a, **kw: str(tmp_path))
     with pytest.raises(SystemExit, match="different installation"):
         cli.main()
+
+
+@pytest.mark.parametrize("command", ["snapshot", "restore"])
+def test_missing_zellij_stops_before_session_changes(command, monkeypatch, capsys):
+    monkeypatch.setattr(cli.shutil, "which", lambda name: None)
+    monkeypatch.setattr(cli.sys, "argv", ["re-zellij", command])
+    with pytest.raises(SystemExit) as exc:
+        cli.main()
+    assert exc.value.code == 2
+    assert "Zellij is missing from PATH" in capsys.readouterr().err
