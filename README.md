@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="#demo">Demo</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#what-comes-back">What comes back</a> ·
   <a href="docs/guide.md#keep-the-snapshot-fresh">Automatic snapshots</a> ·
@@ -21,6 +22,16 @@ After a reboot, Re:Zellij brings each one back where you left it.
 
 Take a snapshot before you restart. Then run `re-zellij restore` to rebuild your tabs and splits
 and resume each saved conversation in its original pane and working directory.
+
+## Demo
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/sandy1618/re-zellij/main/assets/demo.mp4">
+    <img src="assets/demo.gif" width="500" alt="Re:Zellij demo showing snapshot, restore, and reattaching to two Claude Code panes after a reboot">
+  </a>
+  <br>
+  <a href="https://raw.githubusercontent.com/sandy1618/re-zellij/main/assets/demo.mp4">▶ Watch with sound (22 seconds, MP4)</a>
+</p>
 
 ## Quick start
 
