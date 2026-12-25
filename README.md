@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://sandy1618.github.io/re-zellij/">Website</a> ·
   <a href="#demo">Demo</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#what-comes-back">What comes back</a> ·
