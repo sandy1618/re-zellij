@@ -12,6 +12,7 @@
   <a href="https://sandy1618.github.io/re-zellij/">Website</a> ·
   <a href="#demo">Demo</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#zellij-vs-re-zellij">Comparison</a> ·
   <a href="#what-comes-back">What comes back</a> ·
   <a href="docs/guide.md#keep-the-snapshot-fresh">Automatic snapshots</a> ·
   <a href="docs/guide.md#how-it-works">How it works</a> ·
@@ -110,6 +111,26 @@ zellij attach work
 > [!TIP]
 > Short on RAM? Use `re-zellij restore --lazy` in place of the regular restore.
 > Your tabs come back immediately and each Claude pane waits for Enter before launching.
+
+## Zellij vs Re:Zellij
+
+Imagine two panes in the same folder, both launched with `claude`. One conversation is about an API timeout,
+the other about retry tests. **Re:Zellij records which conversation belongs in each pane** while both are running.
+
+[Zellij’s built-in session resurrection](https://zellij.dev/documentation/session-resurrection) can already
+resume a specific chat when a program supplies its ID through
+[`set-resurrect-command`](https://github.com/zellij-org/zellij/pull/5769).
+Re:Zellij discovers those IDs from local Claude Code records and generates the resume commands at restore time.
+
+| Task | Zellij 0.46.2 | Re:Zellij |
+| --- | --- | --- |
+| Restore the workspace | Restores cached tabs, panes and commands | Rebuilds tabs, panes and working directories from a snapshot |
+| Resume a Claude conversation | Can replay `claude --resume <id>` if detected or registered | Matches each pane to its conversation ID automatically when available |
+| Reconnect to a Claude background job | Can replay a known attach command | Follows the job record and tries the saved conversation if the job is gone |
+| Restore into a running session | Attaches to the existing session | Adds missing chats in new tabs and skips chats already open |
+| Control startup | Waits for Enter by default | Staggers Claude launches with `--pause` or waits for Enter with `--lazy` |
+| Keep earlier snapshots | Caches session state for resurrection | Keeps up to 40 previous snapshots |
+| Recover terminal scrollback | Optional through configuration | Does not save scrollback |
 
 ## What comes back
 
