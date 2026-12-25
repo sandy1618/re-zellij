@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://sandy1618.github.io/re-zellij/">Website</a> ·
+  <a href="https://sandyrsi.github.io/re-zellij/">Website</a> ·
   <a href="#demo">Demo</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#zellij-vs-re-zellij">Comparison</a> ·
@@ -28,11 +28,11 @@ and resume each saved conversation in its original pane and working directory.
 ## Demo
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/sandy1618/re-zellij/main/assets/demo.mp4">
+  <a href="https://raw.githubusercontent.com/sandyrsi/re-zellij/main/assets/demo.mp4">
     <img src="assets/demo.gif" width="500" alt="Re:Zellij demo showing snapshot, restore, and reattaching to two Claude Code panes after a reboot">
   </a>
   <br>
-  <a href="https://raw.githubusercontent.com/sandy1618/re-zellij/main/assets/demo.mp4">▶ Watch with sound (22 seconds, MP4)</a>
+  <a href="https://raw.githubusercontent.com/sandyrsi/re-zellij/main/assets/demo.mp4">▶ Watch with sound (22 seconds, MP4)</a>
 </p>
 
 ## Quick start
@@ -40,7 +40,7 @@ and resume each saved conversation in its original pane and working directory.
 **macOS and Linux** · Run this in Bash or Zsh to install Re:Zellij for your user account.
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/sandy1618/re-zellij/main/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/sandyrsi/re-zellij/main/install.sh)
 ```
 
 The [installer](install.sh) uses the Zellij on your PATH. If it’s missing, the installer downloads
@@ -55,13 +55,13 @@ New to Zellij? Run `zellij` to start a session, then run `claude` inside a pane.
 <summary>Install with Homebrew</summary>
 
 ```bash
-brew tap sandy1618/re-zellij https://github.com/sandy1618/re-zellij.git
-brew install sandy1618/re-zellij/re-zellij
+brew tap sandyrsi/re-zellij https://github.com/sandyrsi/re-zellij.git
+brew install sandyrsi/re-zellij/re-zellij
 ```
 
 Homebrew manages Zellij and Python. If Homebrew asks for trust, review the
 [formula](Formula/re-zellij.rb) first. To trust only this formula, run
-`brew trust --formula sandy1618/re-zellij/re-zellij` and retry the install.
+`brew trust --formula sandyrsi/re-zellij/re-zellij` and retry the install.
 
 </details>
 
@@ -74,9 +74,9 @@ If you already have [Zellij](https://zellij.dev/documentation/installation), cho
 Direct uv and pipx installs only install Re:Zellij. Python 3.10+ is required.
 
 ```bash
-uv tool install git+https://github.com/sandy1618/re-zellij
+uv tool install git+https://github.com/sandyrsi/re-zellij
 # or
-pipx install git+https://github.com/sandy1618/re-zellij
+pipx install git+https://github.com/sandyrsi/re-zellij
 ```
 
 </details>
@@ -190,7 +190,7 @@ Remove any cron or launchd jobs you configured separately.
 From a clone, run the tests with `uv run python -m pytest`. The suite covers process matching, conversation lookup
 and layout generation without launching Zellij or Claude Code.
 
-[Open an issue](https://github.com/sandy1618/re-zellij/issues) with your OS, Zellij version, Claude Code version
+[Open an issue](https://github.com/sandyrsi/re-zellij/issues) with your OS, Zellij version, Claude Code version
 and a minimal reproduction. Please redact paths, prompts, identifiers and command arguments.
 
 ## License

@@ -23,8 +23,8 @@ dependencies = []
 re-zellij = "re_zellij.cli:main"
 
 [project.urls]
-Repository = "https://github.com/sandy1618/re-zellij"
-Issues = "https://github.com/sandy1618/re-zellij/issues"
+Repository = "https://github.com/sandyrsi/re-zellij"
+Issues = "https://github.com/sandyrsi/re-zellij/issues"
 
 [build-system]
 requires = ["hatchling"]

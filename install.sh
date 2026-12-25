@@ -38,7 +38,7 @@ install_zellij() {
 }
 
 main() {
-  local source=https://github.com/sandy1618/re-zellij/archive/refs/heads/main.zip
+  local source=https://github.com/sandyrsi/re-zellij/archive/refs/heads/main.zip
   case "${1:-}" in
     --local) source=$(cd "$(dirname "$0")" && pwd) ;;
     "") ;;
