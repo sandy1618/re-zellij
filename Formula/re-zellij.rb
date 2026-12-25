@@ -1,8 +1,8 @@
 class ReZellij < Formula
   desc "Restore Zellij panes with their Claude Code conversations"
-  homepage "https://github.com/sandy1618/re-zellij"
-  url "https://github.com/sandy1618/re-zellij.git",
-      revision: "f06fac1d8d8e6cc4837cfcd204bb080e8f176663"
+  homepage "https://github.com/sandyrsi/re-zellij"
+  url "https://github.com/sandyrsi/re-zellij.git",
+      revision: "2db8e5af6a2d60c2620a193c3308631449c621e5"
   version "0.3.0"
   license "MIT"
 
